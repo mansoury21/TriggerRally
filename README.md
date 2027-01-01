@@ -18,7 +18,7 @@ Android debug build
 -------------------
 
 The Capacitor Android wrapper uses `server/public/` as its bundled web app.
-To build a debug APK locally, install Node.js 22, Java 17, and the Android SDK,
+To build a debug APK locally, install Node.js 22, Java 21, and the Android SDK,
 then run:
 
 ```sh
