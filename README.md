@@ -14,6 +14,25 @@ Online features are not currently available.
   
 Run with a static file server (examples: `npx serve .` or `python -m http.server`)
 
+Android debug build
+-------------------
+
+The Capacitor Android wrapper uses `server/public/` as its bundled web app.
+To build a debug APK locally, install Node.js 22, Java 17, and the Android SDK,
+then run:
+
+```sh
+npm ci
+npm run android:add
+npm run android:sync
+npm run android:debug
+```
+
+GitHub Actions also builds the debug APK on pushes, pull requests, and manual
+dispatches. Download `TriggerRally-debug-apk` from the run's **Artifacts** section.
+The generated APK is debug-signed and intended for testing, not Play Store
+publication.
+
 Code structure
 --------------
 

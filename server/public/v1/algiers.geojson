@@ -1,0 +1,14 @@
+{
+  "type": "FeatureCollection",
+  "name": "Algiers center prototype",
+  "copyright": "© OpenStreetMap contributors",
+  "license": "https://www.openstreetmap.org/copyright",
+  "features": [
+    {"type":"Feature","properties":{"name":"Grande Poste","kind":"landmark"},"geometry":{"type":"Point","coordinates":[3.0547,36.7719]}},
+    {"type":"Feature","properties":{"name":"Didouche Mourad","kind":"street"},"geometry":{"type":"LineString","coordinates":[[3.0528,36.7724],[3.0558,36.7712],[3.0582,36.7704]]}},
+    {"type":"Feature","properties":{"name":"Algiers Waterfront","kind":"waterfront"},"geometry":{"type":"LineString","coordinates":[[3.0614,36.7683],[3.0664,36.7671],[3.0712,36.7658]]}},
+    {"type":"Feature","properties":{"name":"Casbah","kind":"historic"},"geometry":{"type":"Polygon","coordinates":[[[3.0585,36.7860],[3.0660,36.7860],[3.0660,36.7760],[3.0585,36.7760],[3.0585,36.7860]]]}},
+    {"type":"Feature","properties":{"name":"Maqam Echahid","kind":"monument"},"geometry":{"type":"Point","coordinates":[3.0697,36.7522]}},
+    {"type":"Feature","properties":{"name":"Algiers Prototype Center","kind":"world_origin"},"geometry":{"type":"Point","coordinates":[3.0588,36.7538]}}
+  ]
+}

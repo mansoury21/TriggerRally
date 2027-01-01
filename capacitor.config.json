@@ -1,0 +1,8 @@
+{
+  "appId": "com.trigger.rally",
+  "appName": "Trigger Rally",
+  "webDir": "server/public",
+  "server": {
+    "androidScheme": "https"
+  }
+}
