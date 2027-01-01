@@ -90,6 +90,7 @@ define([
         const $prefShadows = this.$('#pref-shadows');
         const $prefTerrainhq = this.$('#pref-terrainhq');
         const $prefAntialias = this.$('#pref-antialias');
+        const $prefCarColor = this.$('#pref-car-color');
 
         const { prefs } = root;
 
@@ -98,6 +99,10 @@ define([
         $prefShadows.on('change', () => prefs.shadows = $prefShadows[0].checked);
         $prefTerrainhq.on('change', () => prefs.terrainhq = $prefTerrainhq[0].checked);
         $prefAntialias.on('change', () => prefs.antialias = $prefAntialias[0].checked);
+        $prefCarColor.on('change', () => {
+          prefs.carColor = $prefCarColor.val();
+          localStorage.setItem('TriggerRally_carColor', prefs.carColor);
+        });
 
         this.listenTo(root, 'change:prefs.', function() {
           $prefAudio[0].checked = prefs.audio;
@@ -135,7 +140,24 @@ define([
 
         const $carSection = this.$('.car-section');
         (addCars = () => {
-          const cars = [ 'ArbusuG', 'Mayhem', 'Icarus' ];
+          const cars = [
+            'ArbusuG', 'Icarus', 'Mayhem',
+            'AtlasX', 'VoltZ', 'SaharaGT', 'MetroS',
+            'NomadR', 'DuneEV', 'RivieraC', 'CasbahRS'
+          ];
+          const catalog = {
+            ArbusuG:{displayName:'Arbusu G',category:'Rally',power:130,topSpeed:238,acceleration:'5.4 s'},
+            Icarus:{displayName:'Icarus',category:'Sport',power:170,topSpeed:272,acceleration:'4.3 s'},
+            Mayhem:{displayName:'Mayhem',category:'Rally',power:180,topSpeed:250,acceleration:'4.8 s'},
+            AtlasX:{displayName:'Atlas X',category:'SUV',power:145,topSpeed:212,acceleration:'7.2 s'},
+            VoltZ:{displayName:'Volt Z',category:'Electric',power:220,topSpeed:240,acceleration:'4.1 s'},
+            SaharaGT:{displayName:'Sahara GT',category:'Sport',power:210,topSpeed:286,acceleration:'3.8 s'},
+            MetroS:{displayName:'Metro S',category:'Sedan',power:135,topSpeed:225,acceleration:'6.4 s'},
+            NomadR:{displayName:'Nomad R',category:'Rally',power:175,topSpeed:238,acceleration:'5.1 s'},
+            DuneEV:{displayName:'Dune EV',category:'Electric SUV',power:250,topSpeed:205,acceleration:'4.6 s'},
+            RivieraC:{displayName:'Riviera C',category:'Grand Tourer',power:190,topSpeed:270,acceleration:'4.9 s'},
+            CasbahRS:{displayName:'Casbah RS',category:'Hot Hatch',power:155,topSpeed:228,acceleration:'5.6 s'}
+          };
           // cars = (models.Car.findOrCreate car for car in cars)
           this.$('.statusbarcar').remove();
           // if cars.length >= 2
@@ -143,7 +165,8 @@ define([
             const result = [];
             for (let car of Array.from(cars.reverse())) {
               const checked = prefs.car === car;
-              const $li = $(templateCar({ car, checked }));
+              const spec = catalog[car];
+              const $li = $(templateCar({ car, checked, spec, displayName:spec && spec.displayName }));
               result.push($li.insertAfter($carSection));
             }
             return result;

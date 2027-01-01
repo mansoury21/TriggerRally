@@ -294,6 +294,57 @@
       buildProps(this, [ 'config', 'name', 'user', 'product' ]);
       this.prototype.urlRoot = basePath + 'cars';
     }
+    fetch(options) {
+      options = options || {};
+      const catalog = {
+        AtlasX: {name:'Atlas X', category:'SUV', mass:1760, power:145, topSpeed:212, acceleration:'7.2 s', handling:'Touring', engine:'engine1'},
+        VoltZ: {name:'Volt Z', category:'Electric', mass:1680, power:220, topSpeed:240, acceleration:'4.1 s', handling:'Sharp', engine:'engine2'},
+        SaharaGT: {name:'Sahara GT', category:'Sport', mass:1280, power:210, topSpeed:286, acceleration:'3.8 s', handling:'Precision', engine:'engine3'},
+        MetroS: {name:'Metro S', category:'Sedan', mass:1510, power:135, topSpeed:225, acceleration:'6.4 s', handling:'Balanced', engine:'engine1'},
+        NomadR: {name:'Nomad R', category:'Rally', mass:1320, power:175, topSpeed:238, acceleration:'5.1 s', handling:'Rally', engine:'engine2'},
+        DuneEV: {name:'Dune EV', category:'Electric SUV', mass:1920, power:250, topSpeed:205, acceleration:'4.6 s', handling:'Stable', engine:'engine3'},
+        RivieraC: {name:'Riviera C', category:'Grand Tourer', mass:1580, power:190, topSpeed:270, acceleration:'4.9 s', handling:'Grand touring', engine:'engine1'},
+        CasbahRS: {name:'Casbah RS', category:'Hot Hatch', mass:1180, power:155, topSpeed:228, acceleration:'5.6 s', handling:'Agile', engine:'engine2'}
+      };
+      const spec = catalog[this.id];
+      if (!spec) return super.fetch(options);
+
+      if (this.lastSync && !(options.force)) {
+        if (typeof options.success === 'function') options.success(this, null, options);
+        return null;
+      }
+
+      const baseUrl = window.BASE_PATH + '/v1/cars/ArbusuG';
+      fetch(baseUrl).then(response => {
+        if (!response.ok) throw new Error('Unable to load base car configuration');
+        return response.json();
+      }).then(base => {
+        const config = JSON.parse(JSON.stringify(base.config));
+        config.mass = spec.mass;
+        config.dimensions = spec.category.includes('SUV') ?
+          [1.82, 1.55, 3.9] :
+          spec.category.includes('Electric') ? [1.72, 1.42, 3.65] : [1.68, 1.38, 3.7];
+        config.engine.powerscale = Math.round(spec.power);
+        config.engine.redline = spec.category.includes('Electric') ? 12000 : 9200;
+        config.engine.powerband = spec.category.includes('Electric') ?
+          [{rpm:1500,power:0.55},{rpm:4000,power:1},{rpm:8500,power:0.95},{rpm:12000,power:0}] :
+          [{rpm:2000,power:0.4},{rpm:5000,power:0.72},{rpm:8000,power:1},{rpm:9000,power:0.6},{rpm:9500,power:0}];
+        config.sounds.engine = `/a/sounds/${spec.engine}.ogg`;
+        config.catalog = spec;
+        this.set({
+          id: this.id,
+          name: spec.name,
+          config: config,
+          product: 'catalog'
+        });
+        this.lastSync = Date.now();
+        if (typeof options.success === 'function') options.success(this, null, options);
+      }).catch(error => {
+        if (typeof options.error === 'function') options.error(this, error);
+        else console.error(error);
+      });
+      return null;
+    }
     toJSON(options) {
       const data = super.toJSON(...arguments);
       delete data.created;
@@ -618,7 +669,11 @@
     cars() {
       const products = this.products != null ? this.products : [];
       if (products == null) { return null; }
-      const carIds = [ 'ArbusuG' ];
+      const carIds = [
+        'ArbusuG', 'Icarus', 'Mayhem',
+        'AtlasX', 'VoltZ', 'SaharaGT', 'MetroS',
+        'NomadR', 'DuneEV', 'RivieraC', 'CasbahRS'
+      ];
       if (Array.from(products).includes('packa')) {
         carIds.push('Icarus', 'Mayhem');
       } else {

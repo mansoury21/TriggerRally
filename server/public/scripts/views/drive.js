@@ -17,6 +17,7 @@ define([
   'util/util',
   'client/car',
   'game/game',
+  'game/openworld',
   'game/track',
   'models/index',
   'views/view',
@@ -31,6 +32,7 @@ define([
   util,
   clientCar,
   gameGame,
+  openWorld,
   gameTrack,
   models,
   View,
@@ -110,6 +112,9 @@ define([
         if (this.socket != null) {
           this.socket.disconnect();
         }
+        if (this.openWorld != null) {
+          this.openWorld.destroy();
+        }
         if (this.game != null) {
           this.game.destroy();
         }
@@ -128,11 +133,14 @@ define([
         switch (event.keyCode) {
           case KEYCODE['C']:
             return (this.client.camControl != null ? this.client.camControl.nextMode() : undefined);
+          case KEYCODE['F']:
+            if (this.openWorld) this.openWorld.toggleWalking();
+            return;
           case KEYCODE['R']:
             if (this.game) { return this.restartGame(); }
             break;
           case KEYCODE['E']:
-            this.app.router.navigate(`/TriggerRally/server/public/track/${this.app.root.track.id}/edit`, { trigger: true });
+            this.app.router.navigate(`${window.BASE_PATH}/track/${this.app.root.track.id}/edit`, { trigger: true });
         }
       }
 
@@ -175,7 +183,8 @@ define([
 
         this.game = null;
 
-        this.socket = io.connect('/drive');
+        this.socket = (typeof io === 'function' || (window.io && typeof window.io.connect === 'function')) ?
+          io.connect('/drive') : null;
         // TODO: Just display a simple red/green online indicator?
         // @socket.on 'connect_failed', -> Backbone.trigger 'app:status', 'Socket connect failed'
         // @socket.on 'disconnect', -> Backbone.trigger 'app:status', 'Socket disconnected'
@@ -183,10 +192,12 @@ define([
         // @socket.on 'reconnect', -> Backbone.trigger 'app:status', 'Socket reconnected'
         // @socket.on 'reconnect_failed', -> Backbone.trigger 'app:status', 'Socket reconnect failed'
 
-        this.socket.on('updateuser', function(data) {
-          if (data.id !== root.user.id) { return; }
-          return root.user.credits = data.credits;
-        });
+        if (this.socket) {
+          this.socket.on('updateuser', function(data) {
+            if (data.id !== root.user.id) { return; }
+            return root.user.credits = data.credits;
+          });
+        }
 
         this.lastRaceTime = 0;
         this.updateTimer = true;
@@ -214,6 +225,11 @@ define([
               }
               this.game = new gameGame.Game(this.client.track);
               this.client.addGame(this.game);
+              if (this.openWorld != null) {
+                this.openWorld.destroy();
+              }
+              this.openWorld = new openWorld.OpenWorld(this.client, this.game);
+              this.client.add(this.openWorld, 30);
               this.createReplayGame();
 
               return this.game.addCarConfig(carModel.config, progress => {
@@ -282,6 +298,7 @@ define([
         this.rec1.restart();
         this.rec2.restart();
 
+        if (!this.socket) return null;
         return this.socket.emit('start', {
           car: this.carId,
           track: this.app.root.track.id,
@@ -292,10 +309,12 @@ define([
       }
 
       record_i(offset, state) {
+        if (!this.socket) return null;
         return this.socket.emit('record_i', {samples: [ [ offset, state ] ]});
       }
 
       record_p(offset, state) {
+        if (!this.socket) return null;
         return this.socket.emit('record_p', {samples: [ [ offset, state ] ]});
       }
 
@@ -311,7 +330,7 @@ define([
         if (cpNext > 0) {
           const cp = cpNext - 1;
           const data = { cp, time: this.progress.cpTimes[cp] };
-          this.socket.emit('advance', data);
+          if (this.socket) this.socket.emit('advance', data);
         }
 
         if ((cpNext > 1) || (this.game.interpolatedRaceTime() > 1)) {
@@ -402,7 +421,8 @@ define([
 
         localDB.storeRun(run)
 
-        return this.socket.emit('times', { times });
+        if (this.socket) return this.socket.emit('times', { times });
+        return null;
       }
 
       setTrackId(trackId) {

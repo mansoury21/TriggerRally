@@ -152,6 +152,11 @@ function(THREE, util) {
         bodyMaterial = this.bodyMesh.material;
       }
 
+      var paintColor = localStorage.getItem('TriggerRally_carColor');
+      if (paintColor && bodyMaterial && bodyMaterial.color) {
+        bodyMaterial.color.set(paintColor);
+      }
+
       if (wheelGeom) for (i = 0; i < this.config.wheels.length; ++i) {
         var cfg = this.config.wheels[i];
         var wheel = {};

@@ -74,6 +74,7 @@ define([
         'audio',
         'car',
         'challenge',
+        'carColor',
         'musicplay',
         'musicvolume',
         'pixeldensity',
@@ -87,6 +88,7 @@ define([
         antialias: true,
         audio: true,
         car: 'ArbusuG',
+        carColor: '#e11d48',
         challenge: 'world',  // none, clock, world  # TODO: Add an experiment for this!
         musicplay: false,
         musicvolume: 0.5,

@@ -1,4 +1,6 @@
 li.statusbarcar
   label
     input(type="radio", name="car", value=car, checked=checked)
-    span #{car}
+    span #{displayName || car}
+    if spec
+      small.car-spec #{spec.category} · #{spec.power} kW · #{spec.topSpeed} km/h · #{spec.acceleration}
